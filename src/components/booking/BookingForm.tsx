@@ -2,6 +2,8 @@ import { useState, type SubmitEvent } from "react";
 import { SessionChoice } from "./SessionChoice";
 import { TicketOptions } from "./TicketOptions";
 import { BookingComment } from "./BookingComment";
+import { useNavigate } from "react-router";
+import { calculateBookingTotal } from "../../utils/booking";
 
 export type deliveryType = "email" | "pickup";
 
@@ -30,7 +32,7 @@ function getMissingFields(data: BookingData): string[] {
 export function BookingForm() {
   const [deliveryType, setDeliveryType] = useState<deliveryType>("email");
   const [missingFields, setMissingFields] = useState<string[]>([]);
-  const [successMessage, setSuccessMessage] = useState(false);
+  const navigate = useNavigate();
 
   function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -61,8 +63,14 @@ export function BookingForm() {
       return;
     }
 
-    setSuccessMessage(true);
-    console.log(bookingData);
+    const total = calculateBookingTotal(
+      bookingData.session,
+      bookingData.options,
+    );
+
+    navigate("/booking/completed", {
+      state: { bookingData, total },
+    });
   }
 
   function handleChange() {
@@ -111,9 +119,6 @@ export function BookingForm() {
           Заполните обязательные поля: {missingFields.join(", ")}
         </p>
       )}
-
-      {successMessage && <p>Бронирование успешно оформлено!</p>}
-
       <button type="submit">Забронировать</button>
     </form>
   );
